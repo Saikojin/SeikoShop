@@ -40,10 +40,22 @@ By default, all external paid services run through mock adapters:
    ```
 3. When ready to accept real payments and submit live Printful orders, configure Stripe, PayPal, Printful, Resend, and Cloudflare R2 keys in `.env.local` and flip the mode variables out of `mock`.
 
+## GitHub Pages static showcase and A/B testing
+
+Every push to `main` runs `.github/workflows/pages.yml` (`npm test`, `npm run typecheck`, `npm run build`, and `npm run build:pages`) and publishes the static showcase to the `gh-pages` branch (`https://saikojin.github.io/SeikoShop/`).
+
+Test layout variants directly via query parameters or the top A/B bar:
+
+- Variant A (Editorial Split): `https://saikojin.github.io/SeikoShop/?ab=editorial`
+- Variant B (Grid-First Print Wall): `https://saikojin.github.io/SeikoShop/?ab=grid`
+- Variant C (Spotlight Quick-Buy): `https://saikojin.github.io/SeikoShop/?ab=spotlight`
+- Date-travel seasonal preview: `https://saikojin.github.io/SeikoShop/?asOf=2027-10-15`
+
 ## Verification commands
 
 ```bash
 npm test
 npm run typecheck
 npm run build
+npm run build:pages
 ```

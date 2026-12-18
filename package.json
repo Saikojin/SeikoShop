@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "db:seed": "tsx src/db/seed.ts",
     "db:generate": "drizzle-kit generate",
-    "db:push": "drizzle-kit push"
+    "db:push": "drizzle-kit push",
+    "build:pages": "tsx scripts/build-pages.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.2.17",

@@ -1,0 +1,52 @@
+name: Build Inspection & GitHub Pages Showcase
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "pages-deploy"
+  cancel-in-progress: false
+
+jobs:
+  inspect-and-deploy-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated unit and integration tests
+        run: npm test
+
+      - name: Run strict TypeScript check
+        run: npm run typecheck
+
+      - name: Verify full Next.js production build
+        run: npm run build
+
+      - name: Build static GitHub Pages showcase with A/B variants
+        run: npm run build:pages
+
+      - name: Publish out-pages to gh-pages branch
+        run: |
+          cd out-pages
+          git init
+          git checkout -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy SeikoShop Pages showcase from ${{ github.sha }}"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages:gh-pages
