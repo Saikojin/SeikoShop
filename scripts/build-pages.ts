@@ -1016,6 +1016,7 @@ async function main() {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>SeikoShop | Dark Moody Print &amp; Sticker Showcase</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1036,6 +1037,11 @@ async function main() {
 </html>`;
 
   await fs.writeFile(path.join(OUT_DIR, "index.html"), html, "utf8");
+  await fs.writeFile(
+    path.join(OUT_DIR, "robots.txt"),
+    "User-agent: *\nDisallow: /\n",
+    "utf8"
+  );
   await fs.writeFile(path.join(OUT_DIR, ".nojekyll"), "", "utf8");
 
   console.log(`Built static GitHub Pages showcase in ${OUT_DIR}`);
