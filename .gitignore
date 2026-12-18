@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+
+# Local runtime data (PGlite database + uploaded art files)
+.data/
+
+# Environment variables
+.env
+.env*.local
+
+# Testing and logs
+coverage/
+*.log
+*.tsbuildinfo
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db

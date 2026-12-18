@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #08080a;
+  color: #faf7f2;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+/* Subtle atmospheric museum radial glow behind hero */
+.gallery-backdrop {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(201, 130, 60, 0.11), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(124, 166, 201, 0.06), transparent 65%);
+}
+
+/* Museum print mat frame */
+.art-frame {
+  background: linear-gradient(180deg, #16161c 0%, #101015 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 14px 36px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
