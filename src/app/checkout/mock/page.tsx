@@ -88,7 +88,7 @@ function MockPaymentSimulatorInner() {
           confirmation emails.
         </p>
 
-        <dl className="mt-6 space-y-2 rounded-lg border border-white/[0.08] bg-obsidian-950 p-4 font-mono text-xs">
+        <dl className="mt-6 space-y-2 rounded-lg border border-subtle bg-obsidian-950 p-4 font-mono text-xs">
           <div className="flex justify-between">
             <dt className="text-ivory-400">Order number</dt>
             <dd className="text-ivory-100">{orderNumber}</dd>
@@ -118,7 +118,7 @@ function MockPaymentSimulatorInner() {
             type="button"
             disabled={busy || !orderNumber}
             onClick={() => triggerWebhook("payment.succeeded", false)}
-            className="flex w-full items-center justify-center gap-2 rounded-md border border-white/[0.12] bg-obsidian-850 px-4 py-2.5 text-xs text-ivory-200 hover:border-white/[0.22] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-md border border-subtle bg-obsidian-850 px-4 py-2.5 text-xs text-ivory-200 hover:border-strong disabled:opacity-50"
           >
             Fire Payment Webhook Without Redirect (Test Idempotency)
           </button>
@@ -135,7 +135,7 @@ function MockPaymentSimulatorInner() {
         </div>
 
         {log && (
-          <div className="mt-5 rounded-lg border border-white/[0.1] bg-obsidian-950 p-3.5 text-xs text-ivory-200">
+          <div className="mt-5 rounded-lg border border-subtle bg-obsidian-950 p-3.5 text-xs text-ivory-200">
             {log}
             {orderNumber && token && (
               <div className="mt-2">

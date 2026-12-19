@@ -58,7 +58,7 @@ export default function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
+              className="mt-1.5 w-full rounded-md border border-subtle bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
             />
           </label>
 
@@ -69,7 +69,7 @@ export default function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
+              className="mt-1.5 w-full rounded-md border border-subtle bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
             />
           </label>
 
@@ -88,7 +88,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <p className="mt-5 border-t border-white/[0.07] pt-4 font-mono text-[11px] text-ivory-400">
+        <p className="mt-5 border-t border-subtle pt-4 font-mono text-[11px] text-ivory-400">
           Local dev defaults are prefilled (`ADMIN_EMAIL` / `ADMIN_PASSWORD` in
           `.env.example`).
         </p>

@@ -2,33 +2,166 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Default Daylight Gallery tokens (overridden dynamically by active mood on <html>) */
 :root {
+  color-scheme: light;
+  --bg-canvas: #faf8f5;
+  --bg-canvas-rgb: 250 248 245;
+  --bg-surface: #ffffff;
+  --bg-surface-rgb: 255 255 255;
+  --bg-surface-alt: #f3efe8;
+  --bg-surface-alt-rgb: 243 239 232;
+  --bg-surface-hover: #ece6dc;
+  --bg-surface-hover-rgb: 236 230 220;
+  --bg-header: rgba(250, 248, 245, 0.88);
+  --text-primary: #231f1b;
+  --text-primary-rgb: 35 31 27;
+  --text-secondary: #4e463e;
+  --text-secondary-rgb: 78 70 62;
+  --text-muted: #6f665c;
+  --text-muted-rgb: 111 102 92;
+  --accent: #b86b35;
+  --accent-rgb: 184 107 53;
+  --accent-hover: #9e5826;
+  --accent-hover-rgb: 158 88 38;
+  --accent-soft: rgba(184, 107, 53, 0.12);
+  --accent-contrast: #ffffff;
+  --accent-contrast-rgb: 255 255 255;
+  --border-subtle: rgba(35, 31, 27, 0.09);
+  --border-strong: rgba(35, 31, 27, 0.2);
+  --btn-primary-bg: #28231e;
+  --btn-primary-text: #faf8f5;
+  --btn-primary-hover: #3d352e;
+  --hero-glow-1: rgba(218, 162, 112, 0.16);
+  --hero-glow-2: rgba(160, 184, 198, 0.14);
+  --hero-scrim: linear-gradient(105deg, rgba(250, 248, 245, 0.92) 0%, rgba(250, 248, 245, 0.78) 55%, rgba(250, 248, 245, 0.52) 100%);
+  --card-gradient: linear-gradient(180deg, #ffffff 0%, #fbf9f6 100%);
+  --card-shadow: 0 1px 2px rgba(35, 31, 27, 0.04), 0 10px 28px rgba(35, 31, 27, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --badge-bg: rgba(255, 255, 255, 0.88);
+  --badge-text: #2c2621;
+  --hero-backdrop-url: none;
+}
+
+html[data-color-scheme="dark"] {
   color-scheme: dark;
 }
 
 html,
 body {
-  background-color: #08080a;
-  color: #faf7f2;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   overflow-x: clip;
 }
 
-/* Subtle atmospheric museum radial glow behind hero */
-.gallery-backdrop {
-  background-image:
-    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(201, 130, 60, 0.11), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(124, 166, 201, 0.06), transparent 65%);
+/* Soft rounded optical serif styling for display titles */
+.font-serif,
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
 }
 
-/* Museum print mat frame */
+/* Soft atmospheric gallery glow */
+.gallery-backdrop {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -8%, var(--hero-glow-1), transparent 70%),
+    radial-gradient(ellipse 65% 42% at 88% 12%, var(--hero-glow-2), transparent 68%);
+}
+
+/* Thematic Nano Banana hero backdrop layer with readable soft scrim */
+.hero-atmosphere {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  box-shadow: var(--card-shadow);
+}
+
+.hero-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--hero-backdrop-url);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.hero-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--hero-scrim);
+  pointer-events: none;
+}
+
+.hero-atmosphere > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Gallery print mat frame */
 .art-frame {
-  background: linear-gradient(180deg, #16161c 0%, #101015 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 14px 36px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  background: var(--card-gradient);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+}
+
+.site-header {
+  background-color: var(--bg-header);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.btn-primary {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  transition: transform 150ms ease-out, background-color 150ms ease-out;
+}
+
+.btn-primary:hover {
+  background-color: var(--btn-primary-hover);
+}
+
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  transition: transform 150ms ease-out, background-color 150ms ease-out;
+}
+
+.btn-accent:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.btn-secondary:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface-alt);
+}
+
+.pill-soft {
+  background-color: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.pill-accent {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border-subtle);
 }
 
 .tabular-nums {

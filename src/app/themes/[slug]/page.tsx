@@ -35,7 +35,7 @@ export default async function ThemeCollectionPage({
         Back to Exhibition
       </Link>
 
-      <div className="mt-6 border-b border-white/[0.08] pb-10">
+      <div className="mt-6 border-b border-subtle pb-10">
         <div className="flex items-center gap-2.5">
           <span
             className="h-2.5 w-2.5 rounded-full"

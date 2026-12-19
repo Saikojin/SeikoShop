@@ -130,7 +130,10 @@ export async function getEnrichedArtworks(options?: {
   });
 }
 
-export async function getStorefrontData(asOfDate: Date = new Date()): Promise<{
+export async function getStorefrontData(
+  asOfDate: Date = new Date(),
+  pinThemeSlug?: string
+): Promise<{
   resolution: StorefrontResolution;
   featured: Array<
     EnrichedArtwork & { matchedThemeSlug: string; matchScore: number }
@@ -147,10 +150,32 @@ export async function getStorefrontData(asOfDate: Date = new Date()): Promise<{
     getEnrichedArtworks({ status: "published" }),
   ]);
 
+  const effectiveRules = [...rules];
+  if (pinThemeSlug) {
+    const pinnedTheme = allThemes.find((t) => t.slug === pinThemeSlug);
+    if (pinnedTheme) {
+      effectiveRules.push({
+        id: "admin-pin-override",
+        themeId: pinnedTheme.id,
+        label: `Pinned override: ${pinnedTheme.name}`,
+        ruleType: "manual_override",
+        priority: 9999,
+        startMonthDay: null,
+        endMonthDay: null,
+        startsAt: null,
+        endsAt: null,
+        boostWeight: 500,
+        isActive: true,
+        sourceMetadata: null,
+        createdAt: new Date(),
+      });
+    }
+  }
+
   const resolution = resolveStorefront({
     asOfDate,
     themes: allThemes,
-    rules,
+    rules: effectiveRules,
     artworks: allPublished,
     minFeaturedCount: 8,
   });

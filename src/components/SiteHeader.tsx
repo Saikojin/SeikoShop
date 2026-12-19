@@ -4,74 +4,93 @@ import Link from "next/link";
 import { ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { useCart } from "./CartContext";
 
-export function SiteHeader() {
+type Props = {
+  showMockPaymentsBadge?: boolean;
+};
+
+export function SiteHeader({ showMockPaymentsBadge = false }: Props) {
   const { totalItems, setDrawerOpen } = useCart();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-obsidian-950/85 backdrop-blur-md">
+    <header className="site-header sticky top-0 z-40 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-8">
-          <Link href="/" className="group flex items-baseline gap-2.5">
-            <span className="font-serif text-2xl font-medium tracking-tight text-ivory-50">
-              SeikoShop
-            </span>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-ivory-400 sm:inline">
-              Print Atelier
-            </span>
+          <Link href="/" className="group flex items-center gap-2.5">
+            <img
+              src="/moods/seikoshop-mark.webp"
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-lg border border-subtle object-cover shadow-sm"
+            />
+            <div className="flex items-baseline gap-2.5">
+              <span className="font-display text-2xl font-semibold tracking-tight text-ink">
+                SeikoShop
+              </span>
+              <span className="hidden text-xs font-semibold tracking-wide text-ink-muted sm:inline">
+                Print Atelier
+              </span>
+            </div>
           </Link>
 
-          <nav className="hidden items-center gap-5 text-xs uppercase tracking-[0.14em] text-ivory-300 md:flex">
-            <Link href="/" className="transition-colors duration-150 hover:text-ivory-50">
+          <nav className="hidden items-center gap-6 text-sm font-medium text-ink-secondary md:flex">
+            <Link
+              href="/"
+              className="transition-colors duration-150 hover:text-ink"
+            >
               Exhibition
             </Link>
             <Link
               href="/themes/winter"
-              className="transition-colors duration-150 hover:text-ivory-50"
+              className="transition-colors duration-150 hover:text-ink"
             >
               Winter
             </Link>
             <Link
               href="/themes/fall"
-              className="transition-colors duration-150 hover:text-ivory-50"
+              className="transition-colors duration-150 hover:text-ink"
             >
               Fall
             </Link>
             <Link
               href="/themes/dystopian"
-              className="transition-colors duration-150 hover:text-ivory-50"
+              className="transition-colors duration-150 hover:text-ink"
             >
               Dystopian
             </Link>
             <Link
               href="/themes/fantasy"
-              className="transition-colors duration-150 hover:text-ivory-50"
+              className="transition-colors duration-150 hover:text-ink"
             >
               Fantasy
             </Link>
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden rounded-full border border-ember-500/30 bg-ember-500/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ember-400 sm:inline-block">
-            Mock Payments
-          </span>
+        <div className="flex items-center gap-2.5">
+          {showMockPaymentsBadge && (
+            <span className="pill-accent hidden rounded-full px-3 py-1 text-xs font-semibold sm:inline-block">
+              Mock Payments
+            </span>
+          )}
 
           <Link
             href="/admin"
-            className="flex items-center gap-1.5 rounded-md border border-white/[0.09] bg-obsidian-850 px-3 py-2 text-xs text-ivory-200 transition-colors duration-150 hover:border-white/[0.18] hover:text-ivory-50"
+            className="btn-secondary flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-ivory-400" />
-            <span>Studio</span>
+            <SlidersHorizontal className="h-4 w-4 text-ink-muted" />
+            <span>Admin</span>
           </Link>
 
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="flex items-center gap-2 rounded-md border border-white/[0.1] bg-obsidian-800 px-3 py-2 text-xs text-ivory-50 transition-colors duration-150 hover:border-ember-400/40"
+            className="btn-secondary flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold"
             aria-label="Open collector bag"
           >
-            <ShoppingBag className="h-3.5 w-3.5 text-ember-400" />
-            <span className="font-mono tabular-nums">{totalItems}</span>
+            <ShoppingBag className="h-4 w-4 text-accent" />
+            <span>Bag</span>
+            <span className="tabular-nums text-accent">{totalItems}</span>
           </button>
         </div>
       </div>

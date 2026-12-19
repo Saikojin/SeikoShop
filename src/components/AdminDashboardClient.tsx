@@ -11,6 +11,7 @@ import {
   LogOut,
   Mail,
   Package,
+  Palette,
   Plus,
   Sparkles,
   Tag,
@@ -19,6 +20,12 @@ import {
   Upload,
 } from "lucide-react";
 import type { WeeklyDigestReport } from "@/lib/digest";
+import {
+  MOOD_LIST,
+  type AbVariant,
+  type MoodSelection,
+  type StorefrontConfig,
+} from "@/lib/moods";
 
 type ThemeItem = {
   id: string;
@@ -96,6 +103,7 @@ type Props = {
   initialOrders: AdminOrder[];
   initialDigest: WeeklyDigestReport;
   initialEmails: MockEmailRow[];
+  initialSettings: StorefrontConfig;
 };
 
 function formatMoney(cents: number) {
@@ -110,11 +118,15 @@ export function AdminDashboardClient({
   initialOrders,
   initialDigest,
   initialEmails,
+  initialSettings,
 }: Props) {
   const router = useRouter();
   const [tab, setTab] = useState<
-    "catalog" | "schedule" | "orders" | "analytics" | "emails"
-  >("catalog");
+    "storefront" | "catalog" | "schedule" | "orders" | "analytics" | "emails"
+  >("storefront");
+
+  const [settings, setSettings] = useState<StorefrontConfig>(initialSettings);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   const [artworks, setArtworks] = useState<AdminArtwork[]>(initialArtworks);
   const [rules, setRules] = useState<AdminRule[]>(initialRules);
@@ -164,6 +176,32 @@ export function AdminDashboardClient({
   );
 
   const themeNameById = new Map(themes.map((t) => [t.id, t.name]));
+
+  const saveStorefrontSettings = async (patch: Partial<StorefrontConfig>) => {
+    const optimistic = { ...settings, ...patch };
+    setSettings(optimistic);
+    setSavingSettings(true);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setNotice(`Failed to update storefront controls: ${data.error}`);
+      } else {
+        setSettings(data.settings);
+        setNotice(
+          "Storefront controls saved. Refresh the main page to see your updates live."
+        );
+        router.refresh();
+      }
+    } finally {
+      setSavingSettings(false);
+    }
+  };
 
   const refreshArtworks = async () => {
     const res = await fetch("/api/admin/artworks");
@@ -393,7 +431,7 @@ export function AdminDashboardClient({
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 lg:px-8">
       {/* Top Studio Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-subtle pb-6">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ember-400">
             SeikoShop Studio · {adminEmail}
@@ -406,14 +444,14 @@ export function AdminDashboardClient({
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="rounded-md border border-white/[0.12] bg-obsidian-850 px-3.5 py-2 text-xs text-ivory-200 hover:border-white/[0.22]"
+            className="rounded-md border border-subtle bg-obsidian-850 px-3.5 py-2 text-xs text-ivory-200 hover:border-strong"
           >
             View Storefront
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-obsidian-900 px-3.5 py-2 text-xs text-ivory-300 hover:text-ivory-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-subtle bg-obsidian-900 px-3.5 py-2 text-xs text-ivory-300 hover:text-ivory-50"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -435,8 +473,9 @@ export function AdminDashboardClient({
       )}
 
       {/* Navigation Tabs */}
-      <div className="mt-6 flex flex-wrap gap-2 border-b border-white/[0.08] pb-4">
+      <div className="mt-6 flex flex-wrap gap-2 border-b border-subtle pb-4">
         {[
+          { id: "storefront", label: "Mood & Storefront Controls", icon: Palette },
           { id: "catalog", label: `Bulk Upload & Catalog (${artworks.length})`, icon: Upload },
           { id: "schedule", label: "Calendar & Date Simulator", icon: Calendar },
           { id: "orders", label: `Orders (${orders.length})`, icon: Package },
@@ -450,18 +489,428 @@ export function AdminDashboardClient({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id as typeof tab)}
-              className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs transition-colors duration-150 ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors duration-150 ${
                 active
-                  ? "border-ember-400/60 bg-ember-500/15 text-ivory-50"
-                  : "border-white/[0.08] bg-obsidian-900 text-ivory-300 hover:border-white/[0.18]"
+                  ? "border-accent bg-accent/15 text-ink"
+                  : "border-subtle bg-surface text-ink-secondary hover:border-strong hover:text-ink"
               }`}
             >
-              <Icon className="h-3.5 w-3.5 text-ember-400" />
+              <Icon className="h-4 w-4 text-accent" />
               {item.label}
             </button>
           );
         })}
       </div>
+
+      {/* TAB 0: STOREFRONT MOOD & MOVED MAIN-PAGE CONTROLS */}
+      {tab === "storefront" && (
+        <div className="mt-8 space-y-8">
+          {/* Mood & Thematic Palette Selector */}
+          <section className="art-frame rounded-2xl p-6 sm:p-7">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-ink">
+                  Storefront Mood &amp; Thematic Palettes
+                </h2>
+                <p className="mt-1.5 max-w-2xl text-sm text-ink-secondary">
+                  Choose a light, warm, or dark gallery mood, or select a thematic
+                  configuration tailored to any season or meta-tag theme. Changes apply
+                  immediately on the next main page refresh.
+                </p>
+              </div>
+              {savingSettings && (
+                <span className="pill-accent rounded-full px-3 py-1 text-xs font-semibold">
+                  Saving...
+                </span>
+              )}
+            </div>
+
+            {/* Auto option */}
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={() => saveStorefrontSettings({ mood: "auto" })}
+                className={`flex w-full flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 text-left transition-colors duration-150 ${
+                  settings.mood === "auto"
+                    ? "border-accent bg-accent/10"
+                    : "border-subtle bg-surface-alt/60 hover:border-strong"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-accent" />
+                    <span className="font-display text-lg font-semibold text-ink">
+                      Auto · Match Active Season or Pinned Theme
+                    </span>
+                    {settings.mood === "auto" && (
+                      <span className="pill-accent rounded-full px-2.5 py-0.5 text-xs font-semibold">
+                        Selected
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-sm text-ink-secondary">
+                    Automatically shifts the palette and watercolor backdrop to match the
+                    active season (Winter, Spring, Summer, Fall) or pinned thematic drop.
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            {/* Base Moods */}
+            <div className="mt-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                Core Gallery Moods
+              </p>
+              <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                {MOOD_LIST.filter((m) => m.category === "base").map((m) => {
+                  const selected = settings.mood === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() =>
+                        saveStorefrontSettings({ mood: m.id as MoodSelection })
+                      }
+                      className={`group overflow-hidden rounded-2xl border text-left transition-all duration-150 ${
+                        selected
+                          ? "border-accent ring-2 ring-accent/30"
+                          : "border-subtle hover:border-strong"
+                      }`}
+                    >
+                      <div
+                        className="relative h-20 w-full overflow-hidden border-b border-subtle"
+                        style={{ backgroundColor: m.swatches[0] }}
+                      >
+                        {m.backdropFile && (
+                          <img
+                            src={`/moods/${m.backdropFile}`}
+                            alt=""
+                            className="h-full w-full object-cover opacity-70"
+                          />
+                        )}
+                        <div className="absolute bottom-2.5 left-3 flex items-center gap-1.5">
+                          {m.swatches.map((hex, i) => (
+                            <span
+                              key={i}
+                              className="h-4 w-4 rounded-full border border-black/15 shadow-sm"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <div className="bg-surface p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-display text-base font-semibold text-ink">
+                            {m.name}
+                          </span>
+                          <span className="text-xs font-semibold text-ink-muted">
+                            {m.isDark ? "Dark" : "Light"}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                          {m.description}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Seasonal & Thematic Meta-Tag Moods */}
+            <div className="mt-7">
+              <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                Seasonal &amp; Meta-Tag Thematic Configurations
+              </p>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {MOOD_LIST.filter((m) => m.category !== "base").map((m) => {
+                  const selected = settings.mood === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() =>
+                        saveStorefrontSettings({ mood: m.id as MoodSelection })
+                      }
+                      className={`group overflow-hidden rounded-2xl border text-left transition-all duration-150 ${
+                        selected
+                          ? "border-accent ring-2 ring-accent/30"
+                          : "border-subtle hover:border-strong"
+                      }`}
+                    >
+                      <div
+                        className="relative h-20 w-full overflow-hidden border-b border-subtle"
+                        style={{ backgroundColor: m.swatches[0] }}
+                      >
+                        {m.backdropFile && (
+                          <img
+                            src={`/moods/${m.backdropFile}`}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                        <div className="absolute bottom-2 left-2.5 flex items-center gap-1.5">
+                          {m.swatches.map((hex, i) => (
+                            <span
+                              key={i}
+                              className="h-3.5 w-3.5 rounded-full border border-black/20 shadow-sm"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <div className="bg-surface p-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-display text-base font-semibold text-ink">
+                            {m.name}
+                          </span>
+                          <span className="rounded-full bg-surface-alt px-2 py-0.5 text-[11px] font-semibold text-ink-muted">
+                            {m.shortLabel}
+                          </span>
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-secondary">
+                          {m.description}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* Moved Main-Page Controls: A/B Variant, Date Travel, Collection Filter & Visibility */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* A/B Variant & Date Travel */}
+            <section className="art-frame rounded-2xl p-6">
+              <h3 className="font-display text-xl font-semibold text-ink">
+                Layout Variant &amp; Date Travel
+              </h3>
+              <p className="mt-1 text-sm text-ink-secondary">
+                Controls moved off the storefront top strip. Updates apply on the next
+                main page refresh.
+              </p>
+
+              <div className="mt-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                  A/B Test Layout Variant
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {(
+                    [
+                      ["editorial", "A · Editorial Split"],
+                      ["grid", "B · Grid-First"],
+                      ["spotlight", "C · Spotlight Buy"],
+                    ] as Array<[AbVariant, string]>
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => saveStorefrontSettings({ abVariant: id })}
+                      className={`rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors duration-150 ${
+                        settings.abVariant === id
+                          ? "border-accent bg-accent text-accent-contrast"
+                          : "border-subtle bg-surface-alt text-ink-secondary hover:border-strong hover:text-ink"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                  Date Travel Override
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {[
+                    ["", "Live Today"],
+                    ["2027-01-15", "Jan (Winter)"],
+                    ["2027-04-15", "Apr (Spring)"],
+                    ["2027-07-15", "Jul (Summer)"],
+                    ["2027-10-15", "Oct (Fall)"],
+                  ].map(([dateVal, label]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() =>
+                        saveStorefrontSettings({
+                          asOfDateOverride: dateVal,
+                          pinThemeSlug: "",
+                        })
+                      }
+                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+                        settings.asOfDateOverride === dateVal && !settings.pinThemeSlug
+                          ? "border-accent bg-accent/15 text-ink"
+                          : "border-subtle bg-surface-alt text-ink-secondary hover:border-strong"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="text-xs font-semibold text-ink-muted">
+                      Custom Date
+                    </span>
+                    <input
+                      type="date"
+                      value={settings.asOfDateOverride}
+                      onChange={(e) =>
+                        saveStorefrontSettings({ asOfDateOverride: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-xl border border-subtle bg-surface-alt px-3 py-2 text-sm text-ink"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-xs font-semibold text-ink-muted">
+                      Pin Theme Override
+                    </span>
+                    <select
+                      value={settings.pinThemeSlug}
+                      onChange={(e) =>
+                        saveStorefrontSettings({ pinThemeSlug: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-xl border border-subtle bg-surface-alt px-3 py-2 text-sm text-ink"
+                    >
+                      <option value="">No Override (Seasonal Schedule)</option>
+                      {themes.map((t) => (
+                        <option key={t.id} value={t.slug}>
+                          Pin: {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            {/* Theme Filter, Card Tags & Payment Mode Badge */}
+            <section className="art-frame rounded-2xl p-6">
+              <h3 className="font-display text-xl font-semibold text-ink">
+                Gallery Filter, Meta Tags &amp; Payment Notice
+              </h3>
+              <p className="mt-1 text-sm text-ink-secondary">
+                Controls for the collection filter pills, artwork card tags, and Mock
+                Payments badge moved off the main storefront.
+              </p>
+
+              <div className="mt-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                  Main Page Collection Filter
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      saveStorefrontSettings({ filterThemeSlug: "all" })
+                    }
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+                      settings.filterThemeSlug === "all"
+                        ? "border-accent bg-accent text-accent-contrast"
+                        : "border-subtle bg-surface-alt text-ink-secondary hover:border-strong"
+                    }`}
+                  >
+                    All ({artworks.filter((a) => a.status === "published").length})
+                  </button>
+                  {themes.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() =>
+                        saveStorefrontSettings({ filterThemeSlug: t.slug })
+                      }
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+                        settings.filterThemeSlug === t.slug
+                          ? "border-accent bg-accent text-accent-contrast"
+                          : "border-subtle bg-surface-alt text-ink-secondary hover:border-strong"
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: t.accentHex }}
+                      />
+                      {t.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-3 border-t border-subtle pt-5">
+                {[
+                  {
+                    key: "showMockPaymentsBadge" as const,
+                    title: "Show Mock Payments Badge in Header",
+                    desc: "Payment mode is currently Mock Test Mode. Keep hidden for clean buyer previews.",
+                    checked: settings.showMockPaymentsBadge,
+                  },
+                  {
+                    key: "showCardThemeTags" as const,
+                    title: "Show Meta-Tag Badges on Gallery Cards",
+                    desc: "Displays theme pills (e.g. Winter, Fantasy) on top-left of gallery card images.",
+                    checked: settings.showCardThemeTags,
+                  },
+                  {
+                    key: "showThemeFilterPills" as const,
+                    title: "Show Theme Filter Pills in Hero",
+                    desc: "Exposes the quick theme filter pills directly underneath hero CTA buttons.",
+                    checked: settings.showThemeFilterPills,
+                  },
+                ].map((toggle) => (
+                  <button
+                    key={toggle.key}
+                    type="button"
+                    role="switch"
+                    aria-checked={toggle.checked}
+                    onClick={() =>
+                      saveStorefrontSettings({ [toggle.key]: !toggle.checked })
+                    }
+                    className={`flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border p-3.5 text-left transition-colors duration-150 ${
+                      toggle.checked
+                        ? "border-accent bg-accent/10"
+                        : "border-subtle bg-surface-alt/60 hover:border-strong"
+                    }`}
+                  >
+                    <div>
+                      <div className="text-sm font-semibold text-ink">
+                        {toggle.title}
+                      </div>
+                      <div className="mt-0.5 text-xs text-ink-secondary">
+                        {toggle.desc}
+                      </div>
+                    </div>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <span
+                        className={`text-xs font-semibold ${
+                          toggle.checked ? "text-accent" : "text-ink-muted"
+                        }`}
+                      >
+                        {toggle.checked ? "Visible" : "Hidden"}
+                      </span>
+                      <span
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                          toggle.checked
+                            ? "bg-accent"
+                            : "border border-subtle bg-surface-hover"
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                            toggle.checked ? "translate-x-6" : "translate-x-1"
+                          }`}
+                        />
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: BULK UPLOAD & CATALOG */}
       {tab === "catalog" && (
@@ -479,7 +928,7 @@ export function AdminDashboardClient({
 
             <div className="mt-5 grid gap-6 lg:grid-cols-12">
               <div className="lg:col-span-6">
-                <label className="flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-white/[0.2] bg-obsidian-950/70 p-6 text-center transition-colors duration-150 hover:border-ember-400/60">
+                <label className="flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-subtle bg-obsidian-950/70 p-6 text-center transition-colors duration-150 hover:border-ember-400/60">
                   <Upload className="h-6 w-6 text-ember-400" />
                   <span className="mt-2 text-sm text-ivory-100">
                     {uploadFiles.length > 0
@@ -519,7 +968,7 @@ export function AdminDashboardClient({
                           className={`rounded-full border px-3 py-1 text-xs transition-colors duration-150 ${
                             active
                               ? "border-ember-400 bg-ember-500/20 text-ivory-50"
-                              : "border-white/[0.1] bg-obsidian-950 text-ivory-300"
+                              : "border-subtle bg-obsidian-950 text-ivory-300"
                           }`}
                         >
                           {t.name}
@@ -533,7 +982,7 @@ export function AdminDashboardClient({
                       type="checkbox"
                       checked={publishOnUpload}
                       onChange={(e) => setPublishOnUpload(e.target.checked)}
-                      className="rounded border-white/20 bg-obsidian-950"
+                      className="rounded border-strong bg-obsidian-950"
                     />
                     Publish directly to storefront (unchecked saves as Draft for
                     tagging first)
@@ -557,7 +1006,7 @@ export function AdminDashboardClient({
 
           {/* Batch Tagging Bar */}
           <section className="art-frame rounded-xl p-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-subtle pb-4">
               <div>
                 <h2 className="font-serif text-2xl text-ivory-50">
                   Catalog Staging &amp; Batch Tagging
@@ -572,7 +1021,7 @@ export function AdminDashboardClient({
                 <select
                   value={filterTheme}
                   onChange={(e) => setFilterTheme(e.target.value)}
-                  className="rounded-md border border-white/[0.12] bg-obsidian-950 px-3 py-1.5 text-xs text-ivory-100"
+                  className="rounded-md border border-subtle bg-obsidian-950 px-3 py-1.5 text-xs text-ivory-100"
                 >
                   <option value="all">All themes</option>
                   {themes.map((t) => (
@@ -584,7 +1033,7 @@ export function AdminDashboardClient({
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="rounded-md border border-white/[0.12] bg-obsidian-950 px-3 py-1.5 text-xs text-ivory-100"
+                  className="rounded-md border border-subtle bg-obsidian-950 px-3 py-1.5 text-xs text-ivory-100"
                 >
                   <option value="all">All statuses</option>
                   <option value="published">Published</option>
@@ -600,7 +1049,7 @@ export function AdminDashboardClient({
                         : filteredArtworks.map((a) => a.id)
                     )
                   }
-                  className="rounded-md border border-white/[0.12] bg-obsidian-900 px-3 py-1.5 text-xs text-ivory-200"
+                  className="rounded-md border border-subtle bg-obsidian-900 px-3 py-1.5 text-xs text-ivory-200"
                 >
                   {selectedIds.length === filteredArtworks.length &&
                   filteredArtworks.length > 0
@@ -644,7 +1093,7 @@ export function AdminDashboardClient({
                       onClick={() =>
                         runBulkAction("set_status", { status: "draft" })
                       }
-                      className="rounded border border-white/[0.14] bg-obsidian-900 px-3 py-1.5 text-xs text-ivory-200"
+                      className="rounded border border-subtle bg-obsidian-900 px-3 py-1.5 text-xs text-ivory-200"
                     >
                       Move to Draft
                     </button>
@@ -660,7 +1109,7 @@ export function AdminDashboardClient({
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.1] pt-3">
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-subtle pt-3">
                   <Tag className="h-3.5 w-3.5 text-ivory-400" />
                   {themes.map((t) => {
                     const active = batchThemeSlugs.includes(t.slug);
@@ -674,7 +1123,7 @@ export function AdminDashboardClient({
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] ${
                           active
                             ? "border-ember-400 bg-ember-500/25 text-ivory-50"
-                            : "border-white/[0.12] bg-obsidian-950 text-ivory-300"
+                            : "border-subtle bg-obsidian-950 text-ivory-300"
                         }`}
                       >
                         {t.name}
@@ -693,7 +1142,7 @@ export function AdminDashboardClient({
                     type="button"
                     disabled={busyAction || batchThemeSlugs.length === 0}
                     onClick={() => runBulkAction("remove_themes")}
-                    className="rounded border border-white/[0.15] px-3 py-1 text-xs text-ivory-200 disabled:opacity-40"
+                    className="rounded border border-subtle px-3 py-1 text-xs text-ivory-200 disabled:opacity-40"
                   >
                     - Remove Tags
                   </button>
@@ -712,14 +1161,14 @@ export function AdminDashboardClient({
                     className={`rounded-lg border p-3.5 transition-colors duration-150 ${
                       checked
                         ? "border-ember-400/70 bg-obsidian-800"
-                        : "border-white/[0.08] bg-obsidian-950"
+                        : "border-subtle bg-obsidian-950"
                     }`}
                   >
                     <div className="flex gap-3.5">
                       <img
                         src={art.previewUrl}
                         alt={art.title}
-                        className="h-20 w-20 shrink-0 rounded border border-white/[0.08] object-cover"
+                        className="h-20 w-20 shrink-0 rounded border border-subtle object-cover"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
@@ -756,7 +1205,7 @@ export function AdminDashboardClient({
                             art.themes.map((t) => (
                               <span
                                 key={t.id}
-                                className="rounded-full border border-white/[0.1] bg-obsidian-900 px-2 py-0.5 text-[10px] text-ivory-200"
+                                className="rounded-full border border-subtle bg-obsidian-900 px-2 py-0.5 text-[10px] text-ivory-200"
                               >
                                 {t.name}
                               </span>
@@ -766,7 +1215,7 @@ export function AdminDashboardClient({
                       </div>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-2.5 text-[11px]">
+                    <div className="mt-3 flex items-center justify-between border-t border-subtle pt-2.5 text-[11px]">
                       <button
                         type="button"
                         onClick={() =>
@@ -788,7 +1237,7 @@ export function AdminDashboardClient({
                     </div>
 
                     {isEditing && (
-                      <div className="mt-3 space-y-2 rounded border border-white/[0.08] bg-obsidian-900 p-3 text-xs">
+                      <div className="mt-3 space-y-2 rounded border border-subtle bg-obsidian-900 p-3 text-xs">
                         {art.externalListings.map((l) => (
                           <div
                             key={l.id}
@@ -807,7 +1256,7 @@ export function AdminDashboardClient({
                                 e.target.value as typeof newExtMarket
                               )
                             }
-                            className="rounded border border-white/[0.12] bg-obsidian-950 px-2 py-1 text-xs"
+                            className="rounded border border-subtle bg-obsidian-950 px-2 py-1 text-xs"
                           >
                             <option value="inprnt">INPRNT</option>
                             <option value="redbubble">Redbubble</option>
@@ -819,14 +1268,14 @@ export function AdminDashboardClient({
                             value={newExtLabel}
                             onChange={(e) => setNewExtLabel(e.target.value)}
                             placeholder="Button label"
-                            className="rounded border border-white/[0.12] bg-obsidian-950 px-2 py-1 text-xs"
+                            className="rounded border border-subtle bg-obsidian-950 px-2 py-1 text-xs"
                           />
                           <input
                             type="url"
                             value={newExtUrl}
                             onChange={(e) => setNewExtUrl(e.target.value)}
                             placeholder="https://..."
-                            className="rounded border border-white/[0.12] bg-obsidian-950 px-2 py-1 text-xs"
+                            className="rounded border border-subtle bg-obsidian-950 px-2 py-1 text-xs"
                           />
                           <button
                             type="button"
@@ -863,7 +1312,7 @@ export function AdminDashboardClient({
                 {rules.map((r) => (
                   <div
                     key={r.id}
-                    className="flex items-start justify-between gap-4 rounded-lg border border-white/[0.08] bg-obsidian-950 p-4"
+                    className="flex items-start justify-between gap-4 rounded-lg border border-subtle bg-obsidian-950 p-4"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -889,7 +1338,7 @@ export function AdminDashboardClient({
                         className={`rounded border px-2.5 py-1 text-xs ${
                           r.isActive
                             ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                            : "border-white/[0.12] bg-obsidian-900 text-ivory-400"
+                            : "border-subtle bg-obsidian-900 text-ivory-400"
                         }`}
                       >
                         {r.isActive ? "Active" : "Paused"}
@@ -918,7 +1367,7 @@ export function AdminDashboardClient({
                   <select
                     value={ruleThemeId}
                     onChange={(e) => setRuleThemeId(e.target.value)}
-                    className="mt-1 w-full rounded border border-white/[0.12] bg-obsidian-950 px-3 py-2 text-sm text-ivory-100"
+                    className="mt-1 w-full rounded border border-subtle bg-obsidian-950 px-3 py-2 text-sm text-ivory-100"
                   >
                     {themes.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -935,7 +1384,7 @@ export function AdminDashboardClient({
                     onChange={(e) =>
                       setRuleType(e.target.value as typeof ruleType)
                     }
-                    className="mt-1 w-full rounded border border-white/[0.12] bg-obsidian-950 px-3 py-2 text-sm text-ivory-100"
+                    className="mt-1 w-full rounded border border-subtle bg-obsidian-950 px-3 py-2 text-sm text-ivory-100"
                   >
                     <option value="manual_override">
                       Manual Override (Pin Now)
@@ -953,7 +1402,7 @@ export function AdminDashboardClient({
                     value={ruleLabel}
                     onChange={(e) => setRuleLabel(e.target.value)}
                     required
-                    className="mt-1 w-full rounded border border-white/[0.12] bg-obsidian-950 px-3 py-2 text-sm text-ivory-100"
+                    className="mt-1 w-full rounded border border-subtle bg-obsidian-950 px-3 py-2 text-sm text-ivory-100"
                   />
                 </label>
 
@@ -968,7 +1417,7 @@ export function AdminDashboardClient({
                         value={ruleStartMd}
                         onChange={(e) => setRuleStartMd(e.target.value)}
                         placeholder="10-01"
-                        className="mt-1 w-full rounded border border-white/[0.12] bg-obsidian-950 px-3 py-2 font-mono text-sm text-ivory-100"
+                        className="mt-1 w-full rounded border border-subtle bg-obsidian-950 px-3 py-2 font-mono text-sm text-ivory-100"
                       />
                     </label>
                     <label>
@@ -980,7 +1429,7 @@ export function AdminDashboardClient({
                         value={ruleEndMd}
                         onChange={(e) => setRuleEndMd(e.target.value)}
                         placeholder="10-31"
-                        className="mt-1 w-full rounded border border-white/[0.12] bg-obsidian-950 px-3 py-2 font-mono text-sm text-ivory-100"
+                        className="mt-1 w-full rounded border border-subtle bg-obsidian-950 px-3 py-2 font-mono text-sm text-ivory-100"
                       />
                     </label>
                   </>
@@ -1019,7 +1468,7 @@ export function AdminDashboardClient({
                     key={preset.date}
                     type="button"
                     onClick={() => runDateSimulation(preset.date)}
-                    className="rounded-full border border-white/[0.12] bg-obsidian-950 px-3 py-1 text-xs text-ivory-200 hover:border-ember-400/60"
+                    className="rounded-full border border-subtle bg-obsidian-950 px-3 py-1 text-xs text-ivory-200 hover:border-ember-400/60"
                   >
                     {preset.label}
                   </button>
@@ -1031,7 +1480,7 @@ export function AdminDashboardClient({
                   type="date"
                   value={simDate}
                   onChange={(e) => setSimDate(e.target.value)}
-                  className="flex-1 rounded border border-white/[0.12] bg-obsidian-950 px-3 py-2 font-mono text-sm text-ivory-100"
+                  className="flex-1 rounded border border-subtle bg-obsidian-950 px-3 py-2 font-mono text-sm text-ivory-100"
                 />
                 <button
                   type="button"
@@ -1043,7 +1492,7 @@ export function AdminDashboardClient({
               </div>
 
               {simResult && (
-                <div className="mt-5 rounded-lg border border-white/[0.08] bg-obsidian-950 p-4">
+                <div className="mt-5 rounded-lg border border-subtle bg-obsidian-950 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ember-400">
@@ -1069,7 +1518,7 @@ export function AdminDashboardClient({
                     {simResult.featured.slice(0, 6).map((art) => (
                       <div
                         key={art.id}
-                        className="overflow-hidden rounded border border-white/[0.08] bg-obsidian-900"
+                        className="overflow-hidden rounded border border-subtle bg-obsidian-900"
                       >
                         <img
                           src={art.previewUrl}
@@ -1107,7 +1556,7 @@ export function AdminDashboardClient({
           </p>
 
           {orders.length === 0 ? (
-            <div className="mt-6 rounded-lg border border-white/[0.08] bg-obsidian-950 p-8 text-center text-sm text-ivory-400">
+            <div className="mt-6 rounded-lg border border-subtle bg-obsidian-950 p-8 text-center text-sm text-ivory-400">
               No orders yet. Add an artwork to your bag on the storefront and
               complete a mock Stripe or PayPal checkout to test end to end.
             </div>
@@ -1116,7 +1565,7 @@ export function AdminDashboardClient({
               {orders.map((order) => (
                 <div
                   key={order.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/[0.08] bg-obsidian-950 p-4"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-subtle bg-obsidian-950 p-4"
                 >
                   <div>
                     <div className="flex items-center gap-2.5">
@@ -1152,7 +1601,7 @@ export function AdminDashboardClient({
                     </span>
                     <Link
                       href={`/orders/${order.orderNumber}`}
-                      className="rounded border border-white/[0.12] px-3 py-1.5 text-xs text-ivory-200 hover:border-white/[0.25]"
+                      className="rounded border border-subtle px-3 py-1.5 text-xs text-ivory-200 hover:border-strong"
                     >
                       View Tracker
                     </Link>
@@ -1250,7 +1699,7 @@ export function AdminDashboardClient({
           <section className="art-frame overflow-x-auto rounded-xl p-6">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/[0.1] font-mono text-[10px] uppercase tracking-[0.14em] text-ivory-400">
+                <tr className="border-b border-subtle font-mono text-[10px] uppercase tracking-[0.14em] text-ivory-400">
                   <th className="pb-3">Theme</th>
                   <th className="pb-3 text-right">Views</th>
                   <th className="pb-3 text-right">Partner Clicks</th>
@@ -1260,7 +1709,7 @@ export function AdminDashboardClient({
                   <th className="pb-3 text-right">Published Art</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06] font-mono tabular-nums">
+              <tbody className="divide-y divide-black/10 font-mono tabular-nums">
                 {digest.scorecard.map((row) => (
                   <tr key={row.themeSlug} className="text-ivory-200">
                     <td className="py-3 font-sans text-sm text-ivory-50">
@@ -1302,7 +1751,7 @@ export function AdminDashboardClient({
                   className={`w-full rounded-lg border p-3.5 text-left transition-colors duration-150 ${
                     activeEmail?.id === email.id
                       ? "border-ember-400/60 bg-obsidian-800"
-                      : "border-white/[0.08] bg-obsidian-950 hover:border-white/[0.16]"
+                      : "border-subtle bg-obsidian-950 hover:border-strong"
                   }`}
                 >
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ember-400">
@@ -1322,7 +1771,7 @@ export function AdminDashboardClient({
           <div className="lg:col-span-8">
             {activeEmail ? (
               <div className="art-frame overflow-hidden rounded-xl">
-                <div className="border-b border-white/[0.08] bg-obsidian-900 p-4">
+                <div className="border-b border-subtle bg-obsidian-900 p-4">
                   <p className="font-serif text-xl text-ivory-50">
                     {activeEmail.subject}
                   </p>
@@ -1335,7 +1784,7 @@ export function AdminDashboardClient({
                   className="p-4"
                   dangerouslySetInnerHTML={{ __html: activeEmail.htmlBody }}
                 />
-                <details className="border-t border-white/[0.08] bg-obsidian-950 p-4 text-xs text-ivory-400">
+                <details className="border-t border-subtle bg-obsidian-950 p-4 text-xs text-ivory-400">
                   <summary className="cursor-pointer font-mono uppercase tracking-[0.14em]">
                     View plain-text version
                   </summary>

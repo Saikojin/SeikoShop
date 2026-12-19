@@ -330,3 +330,26 @@ export const mockEmails = pgTable(
   },
   (table) => [index("mock_emails_created_at_idx").on(table.createdAt)]
 );
+
+export const storefrontSettings = pgTable("storefront_settings", {
+  id: text("id").primaryKey(), // singleton row "default"
+  mood: text("mood").notNull().default("auto"),
+  abVariant: text("ab_variant", {
+    enum: ["editorial", "grid", "spotlight"],
+  })
+    .notNull()
+    .default("editorial"),
+  asOfDateOverride: text("as_of_date_override").notNull().default(""),
+  pinThemeSlug: text("pin_theme_slug").notNull().default(""),
+  filterThemeSlug: text("filter_theme_slug").notNull().default("all"),
+  showMockPaymentsBadge: boolean("show_mock_payments_badge")
+    .notNull()
+    .default(false),
+  showCardThemeTags: boolean("show_card_theme_tags").notNull().default(false),
+  showThemeFilterPills: boolean("show_theme_filter_pills")
+    .notNull()
+    .default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});

@@ -32,8 +32,8 @@ export function CartDrawer() {
         onClick={() => setDrawerOpen(false)}
         aria-hidden="true"
       />
-      <aside className="relative z-10 flex h-[100dvh] w-full max-w-md flex-col border-l border-white/[0.09] bg-obsidian-900 shadow-elevated">
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-5">
+      <aside className="relative z-10 flex h-[100dvh] w-full max-w-md flex-col border-l border-subtle bg-obsidian-900 shadow-elevated">
+        <div className="flex items-center justify-between border-b border-subtle px-6 py-5">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-4 w-4 text-ember-400" />
             <h2 className="font-serif text-xl tracking-tight text-ivory-50">
@@ -66,12 +66,12 @@ export function CartDrawer() {
               {items.map((item) => (
                 <li
                   key={`${item.artworkId}:${item.productTemplateId}`}
-                  className="flex gap-4 rounded-lg border border-white/[0.08] bg-obsidian-850 p-3.5"
+                  className="flex gap-4 rounded-lg border border-subtle bg-obsidian-850 p-3.5"
                 >
                   <img
                     src={item.previewUrl}
                     alt={item.artworkTitle}
-                    className="h-20 w-20 rounded border border-white/[0.08] object-cover"
+                    className="h-20 w-20 rounded border border-subtle object-cover"
                   />
                   <div className="flex flex-1 flex-col justify-between">
                     <div className="flex items-start justify-between gap-2">
@@ -99,7 +99,7 @@ export function CartDrawer() {
                       </button>
                     </div>
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="flex items-center rounded border border-white/[0.1] bg-obsidian-950">
+                      <div className="flex items-center rounded border border-subtle bg-obsidian-950">
                         <button
                           type="button"
                           onClick={() =>
@@ -142,7 +142,7 @@ export function CartDrawer() {
         </div>
 
         {items.length > 0 && (
-          <div className="border-t border-white/[0.08] bg-obsidian-950/90 px-6 py-5">
+          <div className="border-t border-subtle bg-obsidian-950/90 px-6 py-5">
             <div className="flex items-center justify-between text-sm">
               <span className="text-ivory-300">Subtotal</span>
               <span className="font-mono text-base font-medium tabular-nums text-ivory-50">

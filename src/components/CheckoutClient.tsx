@@ -174,7 +174,7 @@ export function CheckoutClient() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
+                className="mt-1.5 w-full rounded-md border border-subtle bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
               />
             </label>
 
@@ -185,7 +185,7 @@ export function CheckoutClient() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
-                className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
+                className="mt-1.5 w-full rounded-md border border-subtle bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
               />
             </label>
 
@@ -196,7 +196,7 @@ export function CheckoutClient() {
                 value={line1}
                 onChange={(e) => setLine1(e.target.value)}
                 required
-                className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
+                className="mt-1.5 w-full rounded-md border border-subtle bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
               />
             </label>
 
@@ -206,7 +206,7 @@ export function CheckoutClient() {
                 type="text"
                 value={line2}
                 onChange={(e) => setLine2(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
+                className="mt-1.5 w-full rounded-md border border-subtle bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
               />
             </label>
 
@@ -217,7 +217,7 @@ export function CheckoutClient() {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 required
-                className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
+                className="mt-1.5 w-full rounded-md border border-subtle bg-obsidian-950 px-3.5 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
               />
             </label>
 
@@ -227,7 +227,7 @@ export function CheckoutClient() {
                 <select
                   value={stateCode}
                   onChange={(e) => setStateCode(e.target.value)}
-                  className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-obsidian-950 px-3 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
+                  className="mt-1.5 w-full rounded-md border border-subtle bg-obsidian-950 px-3 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
                 >
                   {US_STATES.map((st) => (
                     <option key={st} value={st}>
@@ -244,13 +244,13 @@ export function CheckoutClient() {
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
                   required
-                  className="mt-1.5 w-full rounded-md border border-white/[0.12] bg-obsidian-950 px-3 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
+                  className="mt-1.5 w-full rounded-md border border-subtle bg-obsidian-950 px-3 py-2.5 text-base text-ivory-50 outline-none focus:border-ember-400"
                 />
               </label>
             </div>
           </div>
 
-          <div className="mt-7 border-t border-white/[0.08] pt-6">
+          <div className="mt-7 border-t border-subtle pt-6">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ivory-400">
               <Truck className="h-3.5 w-3.5 text-ember-400" />
               US Shipping Method
@@ -266,7 +266,7 @@ export function CheckoutClient() {
                     className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left text-sm transition-colors duration-150 ${
                       active
                         ? "border-ember-400/70 bg-ember-500/10 text-ivory-50"
-                        : "border-white/[0.08] bg-obsidian-950 text-ivory-300 hover:border-white/[0.18]"
+                        : "border-subtle bg-obsidian-950 text-ivory-300 hover:border-strong"
                     }`}
                   >
                     <div>
@@ -297,7 +297,7 @@ export function CheckoutClient() {
         <div className="art-frame sticky top-24 rounded-xl p-6">
           <h2 className="font-serif text-2xl text-ivory-50">Order Summary</h2>
 
-          <ul className="mt-4 divide-y divide-white/[0.06]">
+          <ul className="mt-4 divide-y divide-black/10">
             {items.map((item) => (
               <li
                 key={`${item.artworkId}:${item.productTemplateId}`}
@@ -307,7 +307,7 @@ export function CheckoutClient() {
                   <img
                     src={item.previewUrl}
                     alt={item.artworkTitle}
-                    className="h-12 w-12 rounded border border-white/[0.08] object-cover"
+                    className="h-12 w-12 rounded border border-subtle object-cover"
                   />
                   <div>
                     <p className="font-medium text-ivory-100">
@@ -325,7 +325,7 @@ export function CheckoutClient() {
             ))}
           </ul>
 
-          <dl className="mt-4 space-y-2 border-t border-white/[0.08] pt-4 text-sm">
+          <dl className="mt-4 space-y-2 border-t border-subtle pt-4 text-sm">
             <div className="flex justify-between text-ivory-300">
               <dt>Subtotal</dt>
               <dd className="font-mono tabular-nums">
@@ -342,7 +342,7 @@ export function CheckoutClient() {
               <dt>Estimated US Tax ({stateCode})</dt>
               <dd className="font-mono tabular-nums">{formatMoney(taxCents)}</dd>
             </div>
-            <div className="flex justify-between border-t border-white/[0.08] pt-3 text-base font-medium text-ivory-50">
+            <div className="flex justify-between border-t border-subtle pt-3 text-base font-medium text-ivory-50">
               <dt>Total</dt>
               <dd className="font-mono tabular-nums text-ember-400">
                 {formatMoney(totalCents)}

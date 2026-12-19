@@ -170,4 +170,17 @@ CREATE TABLE IF NOT EXISTS mock_emails (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS mock_emails_created_at_idx ON mock_emails(created_at);
+
+CREATE TABLE IF NOT EXISTS storefront_settings (
+  id TEXT PRIMARY KEY,
+  mood TEXT NOT NULL DEFAULT 'auto',
+  ab_variant TEXT NOT NULL DEFAULT 'editorial',
+  as_of_date_override TEXT NOT NULL DEFAULT '',
+  pin_theme_slug TEXT NOT NULL DEFAULT '',
+  filter_theme_slug TEXT NOT NULL DEFAULT 'all',
+  show_mock_payments_badge BOOLEAN NOT NULL DEFAULT FALSE,
+  show_card_theme_tags BOOLEAN NOT NULL DEFAULT FALSE,
+  show_theme_filter_pills BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 `;

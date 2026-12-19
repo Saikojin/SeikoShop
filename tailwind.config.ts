@@ -10,36 +10,57 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Semantic mood-aware tokens
+        canvas: "rgb(var(--bg-canvas-rgb) / <alpha-value>)",
+        surface: {
+          DEFAULT: "rgb(var(--bg-surface-rgb) / <alpha-value>)",
+          alt: "rgb(var(--bg-surface-alt-rgb) / <alpha-value>)",
+          hover: "rgb(var(--bg-surface-hover-rgb) / <alpha-value>)",
+        },
+        ink: {
+          DEFAULT: "rgb(var(--text-primary-rgb) / <alpha-value>)",
+          secondary: "rgb(var(--text-secondary-rgb) / <alpha-value>)",
+          muted: "rgb(var(--text-muted-rgb) / <alpha-value>)",
+        },
+        accent: {
+          DEFAULT: "rgb(var(--accent-rgb) / <alpha-value>)",
+          hover: "rgb(var(--accent-hover-rgb) / <alpha-value>)",
+          contrast: "rgb(var(--accent-contrast-rgb) / <alpha-value>)",
+        },
+        // Legacy palette aliases mapped dynamically to active mood tokens
         obsidian: {
-          950: "#08080a",
-          900: "#0e0e12",
-          850: "#131318",
-          800: "#191920",
-          700: "#24242e",
+          950: "rgb(var(--bg-canvas-rgb) / <alpha-value>)",
+          900: "rgb(var(--bg-surface-rgb) / <alpha-value>)",
+          850: "rgb(var(--bg-surface-alt-rgb) / <alpha-value>)",
+          800: "rgb(var(--bg-surface-hover-rgb) / <alpha-value>)",
+          700: "rgb(var(--bg-surface-hover-rgb) / <alpha-value>)",
         },
         ivory: {
-          50: "#faf7f2",
-          100: "#f2ece1",
-          200: "#dfd5c5",
-          300: "#b8aea0",
-          400: "#8c8478",
+          50: "rgb(var(--text-primary-rgb) / <alpha-value>)",
+          100: "rgb(var(--text-primary-rgb) / <alpha-value>)",
+          200: "rgb(var(--text-secondary-rgb) / <alpha-value>)",
+          300: "rgb(var(--text-secondary-rgb) / <alpha-value>)",
+          400: "rgb(var(--text-muted-rgb) / <alpha-value>)",
         },
         ember: {
-          400: "#e09f5a",
-          500: "#c9823c",
-          600: "#a86426",
+          400: "rgb(var(--accent-rgb) / <alpha-value>)",
+          500: "rgb(var(--accent-rgb) / <alpha-value>)",
+          600: "rgb(var(--accent-hover-rgb) / <alpha-value>)",
         },
       },
+      borderColor: {
+        subtle: "var(--border-subtle)",
+        strong: "var(--border-strong)",
+      },
       fontFamily: {
-        serif: ["var(--font-serif)", "Georgia", "serif"],
+        serif: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+        mono: ["var(--font-mono)", "var(--font-sans)", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        gallery:
-          "0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
-        elevated:
-          "0 2px 6px rgba(0, 0, 0, 0.45), 0 20px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.09)",
+        gallery: "var(--card-shadow)",
+        elevated: "var(--card-shadow)",
       },
     },
   },

@@ -125,7 +125,7 @@ export function ArtworkDetailClient({ artwork, activeThemeSlug }: Props) {
             <Link
               key={t.id}
               href={`/themes/${t.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-obsidian-850 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-ivory-200 hover:border-white/[0.2]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-subtle bg-obsidian-850 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-ivory-200 hover:border-strong"
             >
               <span
                 className="h-1.5 w-1.5 rounded-full"
@@ -159,7 +159,7 @@ export function ArtworkDetailClient({ artwork, activeThemeSlug }: Props) {
           </div>
 
           {artwork.products.length === 0 ? (
-            <p className="mt-3 rounded-lg border border-white/[0.08] bg-obsidian-900 p-4 text-xs text-ivory-400">
+            <p className="mt-3 rounded-lg border border-subtle bg-obsidian-900 p-4 text-xs text-ivory-400">
               No direct print formats enabled for this artwork.
             </p>
           ) : (
@@ -176,7 +176,7 @@ export function ArtworkDetailClient({ artwork, activeThemeSlug }: Props) {
                       className={`flex items-center justify-between rounded-lg border px-4 py-3.5 text-left transition-colors duration-150 ${
                         active
                           ? "border-ember-400/70 bg-ember-500/10 text-ivory-50"
-                          : "border-white/[0.08] bg-obsidian-900 text-ivory-200 hover:border-white/[0.18]"
+                          : "border-subtle bg-obsidian-900 text-ivory-200 hover:border-strong"
                       }`}
                     >
                       <div>
@@ -222,7 +222,7 @@ export function ArtworkDetailClient({ artwork, activeThemeSlug }: Props) {
 
         {/* Hybrid External Marketplaces */}
         {artwork.externalListings.length > 0 && (
-          <div className="mt-9 border-t border-white/[0.08] pt-7">
+          <div className="mt-9 border-t border-subtle pt-7">
             <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-400">
               Also Available on Partner Marketplaces
             </h2>
@@ -235,7 +235,7 @@ export function ArtworkDetailClient({ artwork, activeThemeSlug }: Props) {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-obsidian-900 px-4 py-3 text-sm text-ivory-200 transition-colors duration-150 hover:border-white/[0.2] hover:text-ivory-50"
+                  className="flex items-center justify-between rounded-lg border border-subtle bg-obsidian-900 px-4 py-3 text-sm text-ivory-200 transition-colors duration-150 hover:border-strong hover:text-ivory-50"
                 >
                   <div>
                     <span className="font-medium">{listing.label}</span>

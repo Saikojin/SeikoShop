@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { desc } from "drizzle-orm";
 import { getAdminSession } from "@/lib/auth";
+import { getStorefrontSettings } from "@/lib/settings";
 import {
   computeLiveWeeklyDigest,
   getAllProductTemplates,
@@ -39,6 +40,7 @@ export default async function AdminPage() {
     orderItemRows,
     digestReport,
     emails,
+    storefrontSettings,
   ] = await Promise.all([
     getEnrichedArtworks(),
     getAllThemes(),
@@ -52,6 +54,7 @@ export default async function AdminPage() {
     db.select().from(orderItems),
     computeLiveWeeklyDigest(new Date()),
     getRecentMockEmails(25),
+    getStorefrontSettings(),
   ]);
 
   const listingsByArt = new Map<string, typeof extListings>();
@@ -94,6 +97,7 @@ export default async function AdminPage() {
         ...e,
         createdAt: e.createdAt.toISOString(),
       }))}
+      initialSettings={storefrontSettings}
     />
   );
 }

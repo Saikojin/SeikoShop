@@ -84,7 +84,7 @@ export default async function GuestOrderTrackingPage({
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24 pt-12 sm:px-6">
       <div className="art-frame rounded-xl p-6 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.08] pb-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-subtle pb-6">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ember-400">
               Guest Order Tracker {order.isMockOrder ? "· Mock Test Order" : ""}
@@ -97,7 +97,7 @@ export default async function GuestOrderTrackingPage({
               {order.shippingAddress.city}, {order.shippingAddress.state} (US)
             </p>
           </div>
-          <span className="rounded-full border border-white/[0.12] bg-obsidian-950 px-3 py-1 font-mono text-xs uppercase tracking-[0.14em] text-ivory-100">
+          <span className="rounded-full border border-subtle bg-obsidian-950 px-3 py-1 font-mono text-xs uppercase tracking-[0.14em] text-ivory-100">
             {order.status.replace(/_/g, " ")}
           </span>
         </div>
@@ -112,7 +112,7 @@ export default async function GuestOrderTrackingPage({
                 className={`rounded-lg border p-3.5 text-xs ${
                   done
                     ? "border-ember-400/45 bg-ember-500/10 text-ivory-50"
-                    : "border-white/[0.07] bg-obsidian-950 text-ivory-400"
+                    : "border-subtle bg-obsidian-950 text-ivory-400"
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -131,7 +131,7 @@ export default async function GuestOrderTrackingPage({
         </div>
 
         {order.podExternalId && (
-          <div className="mt-6 rounded-lg border border-white/[0.08] bg-obsidian-950 p-4 text-xs text-ivory-300">
+          <div className="mt-6 rounded-lg border border-subtle bg-obsidian-950 p-4 text-xs text-ivory-300">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>
                 Printful Fulfillment ID:{" "}
@@ -158,7 +158,7 @@ export default async function GuestOrderTrackingPage({
           <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory-400">
             Items Ordered
           </h2>
-          <ul className="mt-3 divide-y divide-white/[0.06] border-t border-white/[0.06]">
+          <ul className="mt-3 divide-y divide-black/10 border-t border-subtle">
             {items.map((item) => (
               <li
                 key={item.id}
@@ -177,7 +177,7 @@ export default async function GuestOrderTrackingPage({
             ))}
           </ul>
 
-          <dl className="mt-4 space-y-1.5 border-t border-white/[0.08] pt-4 text-sm">
+          <dl className="mt-4 space-y-1.5 border-t border-subtle pt-4 text-sm">
             <div className="flex justify-between text-ivory-400">
               <dt>Subtotal</dt>
               <dd className="font-mono tabular-nums">
@@ -205,7 +205,7 @@ export default async function GuestOrderTrackingPage({
           </dl>
         </div>
 
-        <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-white/[0.08] pt-5 text-xs">
+        <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-subtle pt-5 text-xs">
           <Link href="/" className="text-ivory-300 hover:text-ivory-50">
             Continue exploring SeikoShop
           </Link>
